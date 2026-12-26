@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="103" height="34" viewBox="0 0 103 34" role="img" aria-label="Résumé">
+  <title>Résumé</title>
+  <rect x=".5" y=".5" width="102" height="33" rx="7" fill="#5decdc" stroke="#37c3b5"/>
+  <g color="#042329" transform="translate(12 8) scale(0.75)"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2" d="M14 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8Zm0 0v6h6M8 12h8m-8 4h6"/></g>
+  <text x="36" y="22" font-family="Arial, sans-serif" font-weight="bold" font-size="14" fill="#042329">Résumé</text>
+</svg>
