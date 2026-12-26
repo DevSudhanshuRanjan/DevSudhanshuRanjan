@@ -65,7 +65,7 @@ I built the frontend and backend and deployed a learning platform with quizzes a
 <p align="center">
   <a href="https://leetcode.com/u/DevSudhanshuRanjan/"><picture>
     <source media="(max-width: 700px)" srcset="./assets/leetcode-mobile.svg">
-    <img width="49%" src="./assets/leetcode.svg" alt="LeetCode rating, problems solved, past Knight rank, 365 Days badge and submission heatmap">
+    <img width="49%" src="./assets/leetcode.svg" alt="LeetCode rating, problems solved, contest badge, 365 Days badge and submission heatmap">
   </picture></a>
   <a href="https://github.com/DevSudhanshuRanjan?tab=overview"><picture>
     <source media="(max-width: 700px)" srcset="./assets/activity-mobile.svg">

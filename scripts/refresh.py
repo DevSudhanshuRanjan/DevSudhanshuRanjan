@@ -16,6 +16,7 @@ DAY = timedelta(days=1)
 TEAL = "#57e7d5"
 WHITE = "#f4fbff"
 MUTED = "#b1c9da"
+CONTEST_BADGES = {"Knight": "knight.png", "Guardian": "guardian.png"}
 
 
 def request(url, payload=None):
@@ -40,7 +41,7 @@ def leetcode(today):
             previous: userCalendar(year: $prior) { submissionCalendar }
             earliest: userCalendar(year: $first) @include(if: $extra) { submissionCalendar }
           }
-          userContestRanking(username: $user) { rating topPercentage }
+          userContestRanking(username: $user) { rating topPercentage badge { name } }
         }
     """
     data = json.loads(request("https://leetcode.com/graphql/", {
@@ -73,7 +74,21 @@ def leetcode(today):
     # represents 0, 1, 2–3, 4–7 or 8+ submissions, including repeated attempts.
     dates = (today - i * DAY for i in range(offset + 1))
     levels = {d: min(4, counts.get(d, 0).bit_length()) for d in dates}
-    return rating, solved, top, levels
+    return rating, solved, top, levels, ranking["badge"]
+
+
+def contest_badge(badge):
+    # A null badge means no active rank. The committed card remembers the last
+    # rank across runners. Knight was earned before automated tracking began.
+    if badge is None:
+        card = ASSETS / "leetcode.svg"
+        name = ElementTree.parse(card).getroot().get("data-contest-badge") if card.exists() else None
+        name = name or "Knight"
+    else:
+        name = badge["name"]
+    if name not in CONTEST_BADGES:
+        raise ValueError("Unrecognized LeetCode contest badge")
+    return name
 
 
 class Calendar(HTMLParser):
@@ -105,11 +120,12 @@ def label(x, y, value, size, color=WHITE, weight=400, anchor="start"):
             f'font-weight="{weight}" text-anchor="{anchor}">{value}</text>')
 
 
-def save(name, title, small, parts):
+def save(name, title, small, parts, *, rank=None):
     w, h = (192, 355) if small else (416, 228)
     name = name + ("-mobile.svg" if small else ".svg")
+    metadata = f' data-contest-badge="{rank}"' if rank else ""
     svg = "\n".join([
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img"{metadata}>',
         f'<title>{title}</title>',
         f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="16" fill="#081e32" stroke="#1b4357"/>',
         '<g font-family="Arial, Helvetica, sans-serif">',
@@ -169,31 +185,34 @@ def heatmap(days, small):
 
 
 def render_leetcode():
-    rating, solved, top, days = leetcode(datetime.now(timezone.utc).date())
+    rating, solved, top, days, badge = leetcode(datetime.now(timezone.utc).date())
+    rank = contest_badge(badge)
+    icon = CONTEST_BADGES[rank]
+    caption = rank if badge is not None else f"Former {rank}"
     title = (f"LeetCode | {rating:,} rating | {solved} solved | Top {top:.2f}% | "
-             "Former Knight | 365 Days badge | Submissions over the last year")
+             f"{caption} | 365 Days badge | Submissions over the last year")
     for small in (False, True):
         parts = header("LeetCode", small)
         if small:
             parts += [
-                award("knight.png", 25, 52, 47),
+                award(icon, 25, 52, 47),
                 award("365-days.png", 119, 52, 47),
-                label(48, 114, "Past Knight", 12, MUTED, anchor="middle"),
+                label(48, 114, rank if badge is not None else f"Past {rank}", 12, MUTED, anchor="middle"),
                 label(143, 114, "365 Days", 12, MUTED, anchor="middle"),
             ]
         else:
             parts += [
-                label(22, 59, "Former Knight · 365 Days badge", 14, MUTED),
-                award("knight.png", 284, 10, 52),
+                label(22, 59, f"{caption} · 365 Days badge", 14, MUTED),
+                award(icon, 284, 10, 52),
                 award("365-days.png", 345, 10, 52),
             ]
         stats = [(f"{rating:,}", "Rating"), (f"{solved:,}", "Solved"), (f"{top:.2f}%", "Top" if small else "Top worldwide")]
-        for i, (value, caption) in enumerate(stats):
+        for i, (value, metric) in enumerate(stats):
             x = (34, 94, 155)[i] if small else (62, 208, 349)[i]
             y = 150 if small else 94
             parts.append(label(x, y, value, 17 if small else 25, TEAL if i == 1 else WHITE, 700, "middle"))
-            parts.append(label(x, y + 19, caption, 12 if small else 14, MUTED, anchor="middle"))
-        save("leetcode", title, small, parts + heatmap(days, small))
+            parts.append(label(x, y + 19, metric, 12 if small else 14, MUTED, anchor="middle"))
+        save("leetcode", title, small, parts + heatmap(days, small), rank=rank)
 
 
 def render_github():
